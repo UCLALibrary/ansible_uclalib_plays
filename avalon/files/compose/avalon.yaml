@@ -65,7 +65,7 @@ volumes:
     driver_opts:
       type: nfs
       o: addr=avalon.in.library.ucla.edu,rw,nfsvers=3
-      device: ":/streaming_derivatives/test"
+      device: ${STREAMING_DEVICE}
   storage:
     driver: local
     driver_opts:
