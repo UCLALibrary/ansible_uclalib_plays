@@ -3,7 +3,7 @@ name: avalon
 
 services:
   avalon:
-    image: avalonmediasystem/avalon:8.2
+    image: ${AVALON_DOCKER_IMAGE}
     depends_on:
       - redis
     volumes:
@@ -71,7 +71,7 @@ services:
       - Z3950_PORT
     command: bash -c "bundle exec rake db:migrate && bundle exec rails server -b 0.0.0.0"
   db:
-    image: postgres:14-alpine
+    image: ${POSTGRES_DOCKER_IMAGE}
     volumes:
       - ./volumes/db/init-db:/docker-entrypoint-initdb.d:ro
       - db_data:/data
@@ -82,7 +82,7 @@ services:
       - POSTGRES_HOST_AUTH_METHOD
       - POSTGRES_USER
   fedora:
-    image: fcrepo/fcrepo:6-tomcat9
+    image: ${FEDORA_DOCKER_IMAGE}
     volumes:
       - fedora_data:/data
     environment:
@@ -91,9 +91,9 @@ services:
       - FEDORA_ADMIN_USERNAME
       - FEDORA_DB_PASSWORD
   redis:
-    image: redis:alpine
+    image: ${REDIS_DOCKER_IMAGE}
   solr:
-    image: solr:9
+    image: ${SOLR_DOCKER_IMAGE}
     volumes:
       - ./volumes/solr/conf:/opt/solr/avalon_conf:ro
       - solr_data:/var/solr
