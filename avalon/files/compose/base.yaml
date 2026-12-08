@@ -35,6 +35,7 @@ services:
       - RAILS_ENV
       - RAILS_LOG_TO_STDOUT
       - RAILS_SERVE_STATIC_FILES
+      - REDIS_URL
       - SAML_IDP_CERT
       - SAML_SP_CERT
       - SAML_SP_KEY
