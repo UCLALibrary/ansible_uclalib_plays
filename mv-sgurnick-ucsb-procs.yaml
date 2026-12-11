@@ -1,0 +1,102 @@
+---
+
+- name: kill bill. by bill i mean bill's processes
+  hosts: localhost
+
+  vars:
+    bill: testing
+    thirty_seconds_or_so: 30
+
+  tasks:
+
+    - name: Get bill's procs
+      command:
+        cmd: 'pgrep -u {{ bill }}'
+      changed_when: false
+      check_mode: false
+      failed_when: false
+      register: procs
+
+    - name: show 'em
+      debug:
+        msg: '{{ procs.stdout_lines | join(",") }}'
+        verbosity: 1
+
+    - name: kill bill('s procs)
+      command:
+        cmd: 'kill -HUP {{ item }}'
+      changed_when: true
+      loop: '{{ procs.stdout_lines }}'
+
+    - name: Get bill's procs
+      command:
+        cmd: 'pgrep -u {{ bill }}'
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      register: procs
+
+    - name: show 'em
+      debug:
+        msg: '{{ procs.stdout_lines | join(",") }}'
+        verbosity: 1
+
+    - name: pause for like 30 seconds or so
+      pause:
+        prompt: Waiting 30 seconds or so
+        seconds: '{{ thirty_seconds_or_so }}'
+      when: procs.stdout != ''
+
+    - name: kill bill('s procs)
+      command:
+        cmd: 'kill -TERM {{ item }}'
+      changed_when: true
+      loop: '{{ procs.stdout_lines }}'
+
+    - name: Get bill's procs
+      command:
+        cmd: 'pgrep -u {{ bill }}'
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      register: procs
+
+
+    - name: kill bill('s procs)
+      command:
+        cmd: 'kill -CONT {{ item }}'
+      changed_when: true
+      loop: '{{ procs.stdout_lines }}'
+
+    - name: Get bill's procs
+      command:
+        cmd: 'pgrep -u {{ bill }}'
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      register: procs
+
+    - name: pause for like 30 seconds or so
+      pause:
+        prompt: Waiting 30 seconds or so
+        seconds: '{{ thirty_seconds_or_so }}'
+      when: procs.stdout != ''
+
+    - name: kill bill('s procs)
+      command:
+        cmd: 'kill -KILL {{ item }}'
+      changed_when: true
+      loop: '{{ procs.stdout_lines }}'
+
+    - name: Get bill's procs
+      command:
+        cmd: 'pgrep -u {{ bill }}'
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      register: procs
+
+    - name: Bill's kill'd
+      assert:
+        that: procs.stdout == ''
+

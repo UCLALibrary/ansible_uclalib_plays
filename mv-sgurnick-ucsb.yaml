@@ -1,0 +1,147 @@
+---
+
+- name: Locker
+  hosts: localhost
+  gather_facts: false
+
+  vars:
+    traitor: sgurnick
+    now: '{{ ansible_date_time.iso8601_micro }}'
+    #home: '{{ getent_passwd[ traitor ][4] }}'
+    home: /tmp/pickle
+    ssh_user_conf_dir: '{{ home }}/.ssh'
+
+  pre_tasks:
+    - name: Gathering Facts
+      ansible.builtin.setup:
+        fact_path: /nunya
+
+  tasks:
+    - name: var=now (-v)
+      ansible.builtin.debug:
+        msg: '{{ now }}'
+        verbosity: 1
+
+    - name: getent
+      ansible.builtin.getent:
+        database: passwd
+        key: '{{ traitor }}'
+
+    - name: var=home (-v)
+      ansible.builtin.debug:
+        msg: '{{ home }}'
+        verbosity: 1
+
+    - name: var=ssh_user_conf_dir (-v)
+      ansible.builtin.debug:
+        msg: '{{ ssh_user_conf_dir }}'
+        verbosity: 1
+
+    - name: check ssh dir
+      ansible.builtin.stat:
+        path: '{{ ssh_user_conf_dir }}'
+        #ath: '{{ ansible_user_dir }}/.nossh'
+      failed_when: false
+      register: ssh_dir
+
+    - name: var=ssh_dir (-v)
+      ansible.builtin.debug:
+        var: ssh_dir
+        verbosity: 1
+
+    - name: move zig
+      ansible.builtin.command:
+        cmd: >
+          echo
+          mv '{{ ssh_user_conf_dir }}' '{{ ssh_user_conf_dir }}-{{ now }}'
+      when:
+        - ssh_dir.stat is defined
+        - ssh_dir.stat.exists
+
+    - name: block home
+      ansible.builtin.file:
+        path: '{{ home }}'
+        mode: '0000'
+        owner: root
+        group: root
+
+    - name: move zig (alt)
+      ansible.builtin.copy:
+        dest: /tmp/pickles-{{ now }}
+        src: /tmp/pickles
+        remote_src: true
+      when: false
+
+    - name: get processes
+      meta: noop
+      # pgrep -u {{ traitor }}
+    - name: hup
+      meta: noop
+      # kill -1 pids.join
+    - name: wait like 30 seconds or so
+      meta: noop
+    - name: get any remaining pids
+      meta: noop
+    - name: term
+      meta: noop
+      # kill -15 pids.join
+    - name: cont
+      meta: noop
+      # kill 18 pids.join
+    - name: wait like 30 seconds or so
+      meta: noop
+    - name: get any last pids
+      meta: noop
+    - name: KILL
+      meta: noop
+      # kill -9 pids.join
+
+    - name: remove from excess groups
+      ansible.builtin.user:
+        name: '{{ traitor }}'
+        groups: ''
+        password_lock: true
+
+    - name: get expiry
+      ansible.builtin.command:
+        cmd: getent shadow {{ traitor }}
+      changed_when: false
+      check_mode: false
+      register: expiry
+      become: true
+      no_log: true
+    - name: var=expiry (-vv)
+      debug:
+        var: expiry
+        verbosity: 2
+
+    - name: expire password
+      ansible.builtin.command:
+        cmd: 'chage -E 0 {{ traitor }}'
+      # chage is silent.  need to examine /etc/shadow for changes
+      changed_when: false
+
+    - name: get expiry
+      ansible.builtin.command:
+        cmd: getent shadow {{ traitor }}
+      changed_when: false
+      check_mode: false
+      become: true
+      no_log: true
+      register: chage
+    - name: var=chage (-vv)
+      debug:
+        var: chage
+        verbosity: 2
+
+    - name: password was expired
+      debug:
+        msg: '{{ (chage.stdout != expiry.stdout) | ternary ("YES","no") }}'
+      changed_when: chage.stdout != expiry.stdout
+
+    - name: audit root ssh keys
+      meta: noop
+    - name: disable crontabs
+      meta: noop
+    - name: disable any systemd jobs
+      meta: noop

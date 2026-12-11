@@ -1,6 +1,6 @@
 ---
 - name: Install UCLA Branded Anubis
-  hosts: all
+  hosts: anubis
 
   roles:
     - role: uclalib_role_anubis
