@@ -10,12 +10,9 @@
   roles:
     - role: uclalib_role_apache
     - role: uclalib_role_certbot
+    - role: uclalib_role_anubis
 
   tasks:
-    - name: Install Abubis
-      package:
-        name: anubis-ucla
-        state: present
 
     - name: Install Apache vhost
       template:
@@ -34,21 +31,6 @@
         group: root
         mode: '0700'
 
-    - name: Install Anubis configuration
-      template:
-        src: anubis/default.env.j2
-        dest: /etc/anubis/default.env
-        owner: anubis
-        group: anubis
-        mode: '0444'
-      notify: Restart Anubis Service
-
-    - name: Enable Abubis
-      service:
-        name: anubis@default
-        enabled: true
-        state: started
-
     - name: Enable Apache Webserver
       service:
         name: httpd
@@ -59,9 +41,4 @@
     - name: Restart Apache Webserver Service
       service:
         name: httpd
-        state: restarted
-
-    - name: Restart Anubis Service
-      service:
-        name: anubis@default
         state: restarted
