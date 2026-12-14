@@ -4,3 +4,4 @@
 
   roles:
     - role: uclalib_role_anubis
+      become: true
