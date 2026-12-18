@@ -1,0 +1,28 @@
+---
+
+- name: Enable Daily Security Updates
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install dnf-automatic
+      package:
+        name: dnf-automatic
+        state: present
+
+    - name: Restrict to security updates
+      lineinfile:
+        path: /etc/dnf/automatic.conf
+        line: upgrade_type = security
+        regexp: '^upgrade_type ='
+        insertafter: '[commands]'
+
+    - name: Reboot, if required
+      lineinfile:
+        path: /etc/dnf/automatic.conf
+        line: 'reboot = when-needed'
+        regexp: '^reboot ='
+        insertafter: 'upgrade_type'
+
+    - name: Enable dnf-automatic-install timer
+      command: systemctl enable --now dnf-automatic-install.timer
