@@ -9,8 +9,8 @@ services:
     deploy:
       resources:
         reservations:
-          cpus: "0.50"
-          memory: 500M
+          cpus: "2.00"
+          memory: "1024M"
     extends:
       file: base.yaml
       service: avalon
